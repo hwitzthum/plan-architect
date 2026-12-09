@@ -124,6 +124,7 @@ function DataModelFlowImpl({ dataModel }: DataModelFlowProps) {
             nodes={nodes}
             edges={edges}
             fitView
+            forceColorMode="light"
             proOptions={{ hideAttribution: true }}
           >
             <Background color="var(--border)" gap={28} />
