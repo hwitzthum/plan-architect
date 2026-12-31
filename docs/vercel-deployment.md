@@ -6,6 +6,7 @@ Set these in **Vercel → Project Settings → Environment Variables**:
 
 | Name                                                  | Required                      | Notes                                                                                                                                                                                                                                                                                                                        |
 | ----------------------------------------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `APP_PASSWORD` | yes | Password for the whole app (HTTP Basic Auth), at least 16 characters. Until it is set, production and preview answer 503. |
 | `OPENROUTER_API_KEY`                                  | yes                           | OpenRouter API key for all AI routes.                                                                                                                                                                                                                                                                                        |
 | `OPENROUTER_MODEL`                                    | no                            | Defaults to `DEFAULT_OPENROUTER_MODEL` in `lib/ai/openrouter.ts`.                                                                                                                                                                                                                                                            |
 | `OPENROUTER_MAX_OUTPUT_TOKENS`                        | no                            | Defaults to `8000`.                                                                                                                                                                                                                                                                                                          |
@@ -25,7 +26,7 @@ Hobby plan caps at 60s. Pro plan allows up to 300s, so the 300s route above
 requires Pro — on Hobby it is truncated to 60s and a slow model will fail the
 run.
 
-## Required: enable Password Protection
+## Required: set APP_PASSWORD
 
 `lib/persistence/share-store.ts` and `lib/rate-limit.ts` are already
 backed by Upstash Redis (see the env vars above) — state is durable and
@@ -36,13 +37,13 @@ correctness.
 What Redis does **not** give you is per-user isolation: this app has no
 accounts, and anyone who can reach a deployment can read any share-link
 payload and will burn through the shared `OPENROUTER_API_KEY` on every AI
-route. Vercel Password Protection (Project Settings → Deployment
-Protection) is the actual access-control boundary — enable it on every
-environment (production and preview) before sharing a deployment URL.
+route. The `APP_PASSWORD` gate in `proxy.ts` is the actual access-control
+boundary — set it for production and preview. Vercel Password Protection
+(Project Settings → Deployment Protection) can be added on top.
 Rate limiting is defence-in-depth on top of that gate, not a substitute
 for it.
 
-For a genuinely public / multi-user deployment, Password Protection is not
+For a genuinely public / multi-user deployment, a shared password is not
 enough — see "If you instead want a public deployment" in the main
 [README](../README.md#deployment--security).
 
