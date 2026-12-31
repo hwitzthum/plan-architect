@@ -209,14 +209,14 @@ The POST endpoints reject cross-origin requests via an `Origin` header check.
 
 ## Deployment & Security
 
-This app is designed for a **single-user deployment behind Vercel Password Protection**. The threat model assumes:
+This app is designed for a **single-user deployment behind a password**. `proxy.ts` asks for `APP_PASSWORD` (HTTP Basic Auth, at least 16 characters) on every route; in production, requests are refused with 503 until it is set. The threat model assumes:
 
-1. **The deployment URL is protected** — Vercel Password Protection (Pro/Enterprise) or your equivalent SSO/proxy gate sits in front of every route, including `/api/*`. Without this gate, the AI endpoints will silently bill your OpenRouter key for anyone who finds the URL.
+1. **The deployment URL is protected** — by `APP_PASSWORD`, which covers every route including `/api/*`. Vercel Password Protection or an SSO proxy can sit in front of it as well. Without a gate, the AI endpoints will silently bill your OpenRouter key for anyone who finds the URL.
 
 2. **The OpenRouter key never leaves the server.** It is read only from `process.env.OPENROUTER_API_KEY` inside route handlers. There is no `NEXT_PUBLIC_*` exposure.
 3. **Briefs are not multi-tenant.** Anyone past the gate can read any share-link payload.
 
-If you instead want a public deployment, replace Password Protection with: real auth (NextAuth / Clerk), per-user scoping on the share store, and Turnstile/hCaptcha on AI endpoints. The current code is not hardened for that scenario.
+If you instead want a public deployment, replace the password gate with: real auth (NextAuth / Clerk), per-user scoping on the share store, and Turnstile/hCaptcha on AI endpoints. The current code is not hardened for that scenario.
 
 ### Built-in hardening
 

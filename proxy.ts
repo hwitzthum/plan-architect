@@ -1,5 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 
+import { checkAccess } from "@/lib/access-gate";
+
 // Next.js 16 renamed Middleware to Proxy — this file is `proxy.ts` and the
 // export is `proxy`. Only the name changed: same code, same position in front
 // of the request (node_modules/next/dist/docs/01-app/01-getting-started/16-proxy.md).
@@ -10,7 +12,10 @@ export const config = {
   matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
 };
 
-export function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest) {
+  const blocked = await checkAccess(request);
+  if (blocked) return blocked;
+
   // Unique per-request nonce for CSP script-src. Next.js reads the x-nonce
   // request header and automatically attaches it to its own inline hydration
   // scripts, so we never need to inject <script nonce=...> manually.
